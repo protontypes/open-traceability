@@ -1,158 +1,178 @@
 {{ define "main" }}
 
-<!-- Hero Section -->
+{{ $defPage := site.GetPage "/definition" }}
+{{ $dims := dict }}
+{{ range hugo.Data.framework.dimensions }}{{ $dims = merge $dims (dict .title .description) }}{{ end }}
+
+<!-- Hero: headline and the definition -->
 {{ with hugo.Data.hero }}
-<section class="hero">
+<section class="hero" id="about">
     <div class="container">
-        <h4 style="color: var(--color-primary); margin-bottom: 0.5rem;">{{ .title }}</h4>
-        <h1>{{ .headline | safeHTML }}</h1>
-        <p>{{ .subheadline }}</p>
-        <div style="display: flex; gap: 16px;">
-            <a href="{{ .primary_btn.url }}" class="btn btn-primary">{{ .primary_btn.text }}</a>
-            <a href="{{ .secondary_btn.url }}" class="btn btn-secondary">{{ .secondary_btn.text }}</a>
+        <h1>{{ .headline_before }}<a href="#trace" class="hero-trace-link">{{ .headline_link }}</a>{{ .headline_after }}</h1>
+        <div class="hero-definition">
+            <p class="meta-line">Definition{{ with $defPage }}{{ with .Params.version }}, version {{ . }}{{ end }}{{ end }}</p>
+            <p class="definition-text">{{ hugo.Data.definition.quote | safeHTML }}</p>
+            <p class="hero-actions">
+                <a href="{{ .primary_btn.url }}" class="btn btn-primary">{{ .primary_btn.text }}</a>
+                <a href="{{ "/definition" | absURL }}" class="text-link">Read the full definition</a>
+                <a href="{{ .github.url }}" class="text-link">{{ .github.text }}</a>
+            </p>
         </div>
     </div>
 </section>
 {{ end }}
 
-<!-- Definition Section -->
-{{ with hugo.Data.definition }}
-<section id="about" style="border-top: none;">
+<!-- The traced claim -->
+{{ with hugo.Data.traced_claim }}
+{{ $states := .states }}
+{{ $all := slice .claim.next.state }}
+{{ range .steps }}{{ with .next }}{{ $all = $all | append .state }}{{ end }}{{ end }}
+{{ $count := dict "pinned" 0 "loose" 0 "missing" 0 }}
+{{ range $all }}{{ $count = merge $count (dict . (add (index $count .) 1)) }}{{ end }}
+<section class="trace" id="trace" aria-labelledby="trace-title">
     <div class="container">
-        <div class="definition-block">
-            "{{ .quote | safeHTML }}"
+        <div class="trace-head">
+            <h2 id="trace-title">{{ .title }}</h2>
+            <p class="trace-intro">{{ .intro }}</p>
         </div>
-        <div style="margin-top: 2rem;">
-            <a href="{{ "/definition" | absURL }}" class="btn btn-secondary">Read Full Definition →</a>
-        </div>
-    </div>
-</section>
-{{ end }}
 
-<!-- 6 Dimensions Framework -->
-{{ with hugo.Data.framework }}
-<section id="framework" class="section-alt">
-    <div class="container">
-        <div style="margin-bottom: 3rem;">
-            <h2>{{ .title }}</h2>
-            <p style="color: var(--color-text-secondary);">{{ .subtitle }}</p>
+        <div class="trace-key">
+            <p class="annotation"><strong>{{ .linkage.dimension }}.</strong> {{ index $dims .linkage.dimension | safeHTML }}</p>
+            <ul class="key" aria-label="Line styles">
+                {{ range slice "pinned" "loose" "missing" }}
+                {{ $s := index $states . }}
+                <li class="key-item link-{{ . }}">
+                    <span class="key-line" aria-hidden="true"></span>
+                    <span><strong>{{ $s.label }}</strong> {{ $s.description }}</span>
+                </li>
+                {{ end }}
+            </ul>
+            <p class="trace-count">
+                Of {{ len $all }} connections: {{ $count.pinned }} pinned,
+                {{ $count.loose }} linked but not pinned,
+                {{ $count.missing }} missing.
+            </p>
         </div>
-        <div class="grid-3">
-            {{ range .dimensions }}
-            <div class="card" {{ if .highlight }}style="border: 2px solid var(--color-primary);"{{ end }}>
-                <span class="badge" {{ if .highlight }}style="background: var(--color-primary); color: white; border-color: var(--color-primary);"{{ end }}>{{ .id }}</span>
-                <h3>{{ .title }}</h3>
-                <p>{{ .description | safeHTML }}</p>
-            </div>
+
+        <ol class="chain">
+            {{ with .claim }}
+            <li class="chain-step is-claim link-{{ .next.state }}">
+                <div class="step-label">
+                    <h3 class="step-name">Claim</h3>
+                </div>
+                <div class="rail" aria-hidden="true"><span class="node"></span><span class="line"></span></div>
+                <div class="step-body">
+                    <blockquote class="claim-text"><p>{{ .text }}</p></blockquote>
+                    <p class="claim-source">{{ .source_label }} <a href="{{ .source_url }}"><code>{{ .source_id }}</code></a></p>
+                    <p class="step-note">{{ .note }}</p>
+                </div>
+                {{ partial "trace-link.html" (dict "link" .next "states" $states) }}
+            </li>
             {{ end }}
-        </div>
-    </div>
-</section>
-{{ end }}
-
-<!-- Stakeholders Section -->
-{{ with hugo.Data.stakeholders }}
-<section id="use-cases">
-    <div class="container">
-        <div style="margin-bottom: 3rem;">
-            <h2>{{ .title }}</h2>
-            <p style="color: var(--color-text-secondary);">{{ .subtitle }}</p>
-        </div>
-        <div class="grid-2">
-            {{ range .groups }}
-            <div>
-                <h3>{{ .title }}</h3>
-                <p>{{ .description }}</p>
-            </div>
+            {{ range .steps }}
+            <li class="chain-step{{ with .next }} link-{{ .state }}{{ else }} is-last{{ end }}">
+                <div class="step-label">
+                    <h3 class="step-name">{{ .name }}</h3>
+                    <p class="annotation"><strong>{{ .dimension }}.</strong> {{ index $dims .dimension | safeHTML }}</p>
+                </div>
+                <div class="rail" aria-hidden="true"><span class="node"></span><span class="line"></span></div>
+                <div class="step-body">
+                    <ul class="artifacts">
+                        {{ range .artifacts }}
+                        <li><a href="{{ .url }}"><span class="artifact-label">{{ .label }}</span> <code>{{ .id }}</code></a></li>
+                        {{ end }}
+                    </ul>
+                    {{ with .gap }}<p class="gap"><span class="gap-label">Gap</span> {{ . | safeHTML }}</p>{{ end }}
+                </div>
+                {{ with .next }}{{ partial "trace-link.html" (dict "link" . "states" $states) }}{{ end }}
+            </li>
             {{ end }}
-        </div>
-    </div>
-</section>
-{{ end }}
+        </ol>
 
-<!-- Assessment Architecture -->
-{{ with hugo.Data.architecture }}
-<section class="section-alt">
-    <div class="container">
-        <div style="text-align: center; margin-bottom: 3rem;">
-            <h2>{{ .title }}</h2>
-            <p style="color: var(--color-text-secondary);">{{ .subtitle }}</p>
-        </div>
-        <div class="grid-3">
-            {{ range .partners }}
-            <div class="card" style="text-align: center;">
-                <h4 style="color: var(--color-primary); margin-bottom: 12px;">{{ .name }}</h4>
-                <p style="font-size: 13px;">{{ .description }}</p>
-            </div>
-            {{ end }}
-        </div>
-     {{ with .ai_assistant }}
-        <div class="homepage-disclaimer ">
-            <div class="card" style="text-align: center;">
-                <h4 style="color: var(--color-primary); margin-bottom: 12px;">{{ .label }}</h4>
-                <div style="color: var(--color-text-secondary);">{{ .description }}</div>
-            </div>
+        {{ with .linkage }}
+        <div class="trace-foot">
+            <p>{{ .manifest_label }}: <a href="{{ .manifest_url }}"><code>{{ .manifest_id }}</code></a>. Links checked {{ hugo.Data.traced_claim.checked }}.</p>
+            <p><a href="{{ .case_study_url | absURL }}" class="text-link">Read the full InVEST case study</a></p>
         </div>
         {{ end }}
     </div>
 </section>
 {{ end }}
 
-<!-- Exemplars -->
-{{ with hugo.Data.exemplars }}
-<section style="border-bottom: none;" id="assessments">
+<!-- Audiences -->
+{{ with hugo.Data.stakeholders }}
+<section id="use-cases" class="band">
     <div class="container">
-        <div style="margin-bottom: 3rem;">
-            <h2>{{ .title }}</h2>
-            <p style="color: var(--color-text-secondary);">{{ .subtitle }}</p>
-        </div>
-        <div class="grid-3">
-            {{ range first 3 .items }}
-            <div class="card">
-                <h3>{{ .title }}</h3>
-                <p style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem;">{{ .category }}</p>
-                <p>{{ .description }}</p>
-                <a href="{{ .url }}" style="font-size: 12px; color: var(--color-primary); font-family: var(--font-heading); font-weight: 700; text-decoration: none;">VIEW CASE STUDY →</a>
+        <h2>{{ .title }}</h2>
+        <dl class="rows">
+            {{ range .groups }}
+            <div class="row">
+                <dt>{{ .title }}</dt>
+                <dd>{{ .text | safeHTML }}</dd>
             </div>
             {{ end }}
-        </div>
-           <div style="text-align: center; margin-top: 2rem;">
-            <a href="{{ "/assessments" | absURL }}" class="btn btn-secondary">View more assessments →</a>
-        </div>
+        </dl>
     </div>
 </section>
 {{ end }}
 
-{{ with hugo.Data.remediation_roadmap.roadmap }}
-<section id="roadmap" class="section-alt" style="border-bottom: none;">
+<!-- Case studies -->
+{{ with hugo.Data.exemplars }}
+<section id="assessments" class="band">
     <div class="container">
-        <div style="margin-bottom: 3rem;">
-            <h2>{{ .title }}</h2>
-            <p style="color: var(--color-text-secondary);">{{ .subtitle }}</p>
-        </div>
-        
-        <div class="grid-2" style="gap: 48px; align-items: start;">
+        <h2>{{ .title }}</h2>
+        <p class="section-lead">{{ .subtitle }}</p>
+        <ul class="case-list">
+            {{ range .items }}
+            {{ $p := site.GetPage .url }}
+            <li>
+                <a href="{{ .url | absURL }}" class="case-name">{{ .title }}</a>
+                <span class="case-field">{{ .category }}</span>
+                <p class="case-claim">{{ with $p }}{{ with .Params.summary }}Assessed claim: “{{ . }}”{{ end }}{{ else }}{{ .description }}{{ end }}</p>
+            </li>
+            {{ end }}
+        </ul>
+    </div>
+</section>
+{{ end }}
+
+<!-- How assessments are made -->
+<section id="roadmap" class="band band-last">
+    <div class="container">
+        {{ with hugo.Data.architecture }}
+        <h2>{{ .title }}</h2>
+        <p class="section-lead">{{ .subtitle }}</p>
+        <dl class="rows rows-compact">
+            {{ range .partners }}
+            <div class="row"><dt>{{ .name }}</dt><dd>{{ .description }}</dd></div>
+            {{ end }}
+            {{ with .ai_assistant }}
+            <div class="row"><dt>AI assistant</dt><dd>{{ .description }}</dd></div>
+            {{ end }}
+        </dl>
+        {{ end }}
+
+        {{ with hugo.Data.remediation_roadmap.roadmap }}
+        <h2 class="roadmap-title">{{ .title }}</h2>
+        <p class="section-lead">{{ .subtitle }}</p>
+        <div class="roadmap-cols">
             <div>
                 <h3>{{ .main.heading }}</h3>
-                <p style="margin-bottom: 1.25rem; line-height: 1.6;">{{ .main.description | safeHTML }}</p>
-                <p style="line-height: 1.6;">
-                    <strong>{{ .main.objective_label }}</strong>
-                    {{ .main.objective_text }}
-                </p>
+                <p>{{ .main.description | safeHTML }}</p>
+                <p><strong>{{ .main.objective_label }}</strong> {{ .main.objective_text }}</p>
             </div>
-            
-            <div style="background: var(--color-card-bg); border: 1px solid var(--color-border); border-radius: 16px; padding: 32px;">
-                <h3 style="margin-top: 0; margin-bottom: 1rem;">{{ .card.title }}</h3>
-                <p style="font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 1.5rem;">{{ .card.description }}</p>
-                <ul style="padding-left: 1.25rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.5;">
+            <div class="roadmap-next">
+                <h3>{{ .card.title }}</h3>
+                <p>{{ .card.description }}</p>
+                <ul>
                     {{ range .card.items }}
                     <li><strong>{{ .label }}:</strong> {{ .text }}</li>
                     {{ end }}
                 </ul>
             </div>
         </div>
+        {{ end }}
     </div>
 </section>
-{{ end }}
 
 {{ end }}

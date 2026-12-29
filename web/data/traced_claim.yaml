@@ -1,0 +1,123 @@
+# One claim from the InVEST case study, traced from the claim back to its evidence.
+#
+# Sources:
+#   - Claim and artifacts: the InVEST case study manifest (linkage.manifest below).
+#   - Connection evidence: files in natcap/invest at the commit pinned in `natcap_commit`.
+# Links checked on 2026-12-29. Every step definition comes from data/framework.yaml
+# (matched by `dimension`), so the definitions are never duplicated here.
+#
+# Connection states:
+#   pinned   - the step names an exact version of the next one (commit, tag or DOI)
+#   loose    - the step points to the next one, but to a page or branch that can change
+#   missing  - no link from this step to the next one was found
+
+checked: "29 December 2026"
+natcap_commit: "947259c03e13c14238523463e503283ac331a829"
+
+title: "One claim, traced to its evidence"
+intro: "This is the claim assessed in the InVEST case study. Follow it down through each dimension to the raw data. Every box below links to the real artifact; where a link between two steps is missing, the line breaks."
+
+claim:
+  text: "InVEST is an open-source toolset that maps and values ecosystem services (carbon storage, water yield, pollination, coastal protection, and more) to support environmental decision-making, with model outputs intended to be credible and reproducible."
+  source_label: "Stated in"
+  source_id: "github.com/natcap/invest"
+  source_url: "https://github.com/natcap/invest"
+  note: "This claim describes a software toolset, not a measured environmental result. That is why most links below lead to project pages rather than to evidence for one specific figure."
+  next:
+    state: "loose"
+    text: "The repository README links to the User Guide's source repository and to the docs site, not to a fixed version of either."
+    evidence_label: "README.md"
+    evidence_url: "https://github.com/natcap/invest/blob/947259c03e13c14238523463e503283ac331a829/README.md"
+
+states:
+  pinned:
+    label: "Pinned link"
+    description: "Names an exact version: a commit, tag or DOI."
+  loose:
+    label: "Linked, not pinned"
+    description: "Points to a page or branch that can change."
+  missing:
+    label: "No link found"
+    description: "Nothing connects these two steps."
+
+steps:
+  - name: "Publications"
+    dimension: "Open Publications"
+    artifacts:
+      - label: "InVEST User Guide"
+        id: "invest-userguide/latest"
+        url: "https://storage.googleapis.com/releases.naturalcapitalproject.org/invest-userguide/latest/en/index.html"
+      - label: "Release notes"
+        id: "natcap/invest/releases"
+        url: "https://github.com/natcap/invest/releases"
+    gap: "The guide cites the software DOI <code>10.60793/natcap-invest-3.21.1</code>, but doi.org returned “DOI Not Found” on 29 December 2026. The guide is served from a <code>latest</code> URL, so its content can change."
+    next:
+      state: "missing"
+      text: "The User Guide's index page links to neither the issue tracker nor the community forum."
+
+  - name: "Review"
+    dimension: "Open Review"
+    artifacts:
+      - label: "Issue tracker"
+        id: "natcap/invest/issues"
+        url: "https://github.com/natcap/invest/issues"
+      - label: "Community forum"
+        id: "community.naturalcapitalalliance.org"
+        url: "https://community.naturalcapitalalliance.org/"
+    gap: "Both are index pages. No review thread is linked to this claim."
+    next:
+      state: "loose"
+      text: "The test workflow runs on every push and pull request, so code review on GitHub shows its result. No issue or forum thread in the case study points to a run."
+      evidence_label: "build-and-test.yml, line 3"
+      evidence_url: "https://github.com/natcap/invest/blob/947259c03e13c14238523463e503283ac331a829/.github/workflows/build-and-test.yml#L3"
+
+  - name: "Execution"
+    dimension: "Open Execution"
+    artifacts:
+      - label: "Test workflow"
+        id: ".github/workflows/build-and-test.yml"
+        url: "https://github.com/natcap/invest/blob/main/.github/workflows/build-and-test.yml"
+      - label: "Install guide"
+        id: "invest.readthedocs.io/en/latest/installing.html"
+        url: "https://invest.readthedocs.io/en/latest/installing.html"
+    gap: "This is the workflow definition, not a run. No archived run connects the inputs to a reported output."
+    next:
+      state: "loose"
+      text: "The workflow tests whichever commit is pushed. The case study links the file on the main branch, not a run tied to one commit."
+
+  - name: "Models"
+    dimension: "Open Models"
+    artifacts:
+      - label: "InVEST source, Apache-2.0"
+        id: "natcap/invest"
+        url: "https://github.com/natcap/invest"
+      - label: "Geoprocessing library"
+        id: "natcap/pygeoprocessing"
+        url: "https://github.com/natcap/pygeoprocessing"
+      - label: "Workflow engine"
+        id: "natcap/taskgraph"
+        url: "https://github.com/natcap/taskgraph"
+    gap: "The case study links the main branch. No commit or release tag is tied to the claim."
+    next:
+      state: "pinned"
+      text: "The Makefile pins the sample data to commit <a href='https://bitbucket.org/natcap/invest-sample-data/commits/4202b5914fa8b5215c814ce13d87b1f7c64a6309'><code>4202b59</code></a>."
+      evidence_label: "Makefile, lines 3 to 5"
+      evidence_url: "https://github.com/natcap/invest/blob/947259c03e13c14238523463e503283ac331a829/Makefile#L3-L5"
+
+  - name: "Raw data"
+    dimension: "Open Raw Data"
+    artifacts:
+      - label: "Sample input data"
+        id: "bitbucket.org/natcap/invest-sample-data"
+        url: "https://bitbucket.org/natcap/invest-sample-data"
+      - label: "Data sources and downloads"
+        id: "naturalcapitalalliance.stanford.edu"
+        url: "https://naturalcapitalalliance.stanford.edu/software/invest/invest-downloads-data"
+    gap: "This is example input data for every model, not the data behind a published result. The case study found no dataset metadata, licences or measurement provenance in the evidence it was given."
+
+linkage:
+  dimension: "Linkage Quality"
+  manifest_label: "Case study manifest"
+  manifest_id: "invest-open-traceability.yml @ 225bf11"
+  manifest_url: "https://github.com/protontypes/open-traceability-assessment/blob/225bf117d9eb1eaf53087e2665c84f168d30e35f/examples/invest-open-traceability.yml"
+  case_study_url: "/assessments/invest"

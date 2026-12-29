@@ -1,0 +1,5 @@
+{{- $s := index .states .link.state -}}
+<div class="link-note">
+    <p class="link-state"><span class="state-mark" aria-hidden="true"></span>{{ $s.label }}</p>
+    <p>{{ .link.text | safeHTML }}{{ with .link.evidence_url }} <a href="{{ . }}">{{ $.link.evidence_label }}</a>{{ end }}</p>
+</div>
