@@ -1,9 +1,9 @@
-title: "Open Traceability Initiative"
-headline: "To be trustworthy, a sustainability claim should be fully <span class='curved-underline'>traceable</span>."
-subheadline: "Bridging the gap between environmental claims and verifiable evidence through an externally inspectable framework."
+headline_before: "To be trustworthy, a sustainability claim should be fully "
+headline_link: "traceable"
+headline_after: "."
 primary_btn:
-  text: "Explore the Framework"
-  url: "#framework"
-secondary_btn:
-  text: "View on GitHub"
+  text: "Follow a traced claim"
+  url: "#trace"
+github:
+  text: "Source on GitHub"
   url: "https://github.com/protontypes/open-traceability"

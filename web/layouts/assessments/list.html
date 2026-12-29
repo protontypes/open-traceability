@@ -2,7 +2,6 @@
 <section class="assessment-hero">
     <div class="container assessment-shell">
         <div class="assessment-intro">
-            <p class="eyebrow">Assessment pages</p>
             <h1>{{ .Title }}</h1>
             <p class="assessment-lead">{{ .Content | plainify }}</p>
         </div>
@@ -10,21 +9,22 @@
 </section>
 
 {{ with hugo.Data.exemplars }}
-<section class="assessment-grid-section">
+<section class="assessment-grid-section band band-last">
     <div class="container">
-        <div class="assessment-grid">
+        <p class="section-lead">{{ .subtitle }}</p>
+        <ul class="case-list">
             {{ range .items }}
-            <a class="assessment-card" href="{{ .url }}">
-                <div class="assessment-card-top">
-                    <span class="assessment-card-kicker">{{ .assessment }}</span>
-                    <span class="assessment-card-arrow">View</span>
+            {{ $p := site.GetPage .url }}
+            <li>
+                <a href="{{ .url | absURL }}" class="case-name">{{ .title }}</a>
+                <span class="case-field">{{ .category }}</span>
+                <div class="case-claim">
+                    <p>{{ .description }}</p>
+                    {{ with $p }}{{ with .Params.summary }}<p class="case-assessed">Assessed claim: “{{ . }}”</p>{{ end }}{{ end }}
                 </div>
-                <h2>{{ .title }}</h2>
-                <p class="assessment-card-category">{{ .category }}</p>
-                <p>{{ .description }}</p>
-            </a>
+            </li>
             {{ end }}
-        </div>
+        </ul>
     </div>
 </section>
 {{ end }}

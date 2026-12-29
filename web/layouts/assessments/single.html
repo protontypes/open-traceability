@@ -199,7 +199,7 @@
         <div class="evidence-chain-blueprint">
             <div class="blueprint-grid-overlay"></div>
             
-            <div class="pipeline-container">
+            <div class="pipeline-container" tabindex="0" role="region" aria-label="{{ $ui.pathway.title }}">
                 {{ $stagesList := $latestRun.stages }}
                 {{ $linkageScore := (index $stagesList 5).score }}
                 {{ $linkageState := "weak" }}
@@ -342,7 +342,7 @@
                     </div>
                 </div>
                 <div class="linkage-audit-intro">
-                    <span class="badge badge-centerpiece" style="background: var(--color-azure); color: var(--color-black);">{{ $ui.linkage.badge }}</span>
+                    <span class="badge badge-centerpiece">{{ $ui.linkage.badge }}</span>
                     <h3>{{ $ui.linkage.title }}</h3>
                     <p>{{ $ui.linkage.description }}</p>
                 </div>
@@ -756,7 +756,7 @@
                 <p class="claim-card-text" style="font-size: 18px;">"{{ .Params.summary }}"</p>
             </div>
             
-            <div style="background: var(--color-card-bg); border: 1px solid var(--color-border); border-radius: 20px; padding: 32px; text-align: left; box-shadow: 0 10px 30px rgba(16, 22, 32, 0.03); margin-top: 16px;">
+            <div style="background: var(--color-card-bg); border: 1px solid var(--color-border); padding: 32px; text-align: left; margin-top: 16px;">
                 <h3 style="font-size: 18px; margin-bottom: 16px;">{{ $ui.pending.signals_title }}</h3>
                 <ul class="assessment-list" style="gap: 14px;">
                     {{ range .Params.signals }}
